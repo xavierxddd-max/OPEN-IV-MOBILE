@@ -11,8 +11,12 @@ jobs:
         with: { ndk-version: r27c }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - run: unzip -o neko-openiv.zip
-      - run: gradle --no-daemon assembleDebug --stacktrace
-        working-directory: neko-openiv
+      - name: Descomprimir y compilar
+        run: |
+          unzip -o neko-openiv.zip -d proyecto
+          DIR=$(dirname "$(find proyecto -name settings.gradle.kts | head -1)")
+          echo "Proyecto en: $DIR"
+          cd "$DIR"
+          gradle --no-daemon assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: NekoOpenIV-apk, path: neko-openiv/app/build/outputs/apk/debug/*.apk }
+        with: { name: NekoOpenIV-apk, path: proyecto/**/app/build/outputs/apk/debug/*.apk }
